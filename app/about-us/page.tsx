@@ -22,7 +22,7 @@ export default async function AboutPage() {
           eyebrow={aboutpageFields?.aboutTag ?? ""}
           heading={aboutpageFields?.aboutHeadline ?? ""}
           subtext={aboutpageFields?.aboutSubText ?? ""}
-          video={aboutpageFields?.aboutVideo}
+          video={""}
           ctaLabel={homepageFields?.heroCtaLabel ?? ""}
           ctaLink={homepageFields?.heroCtaLink ?? ""}
           bgimageurl={homepageFields?.bgimageurl?.node.sourceUrl}
