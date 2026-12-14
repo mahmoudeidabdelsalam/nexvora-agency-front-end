@@ -1,0 +1,68 @@
+name: Deploy preview to Cloudflare Pages
+
+# Builds the site here on GitHub (which can reach the CMS) and uploads the
+# finished `out/` folder to Cloudflare Pages. Cloudflare's own build network
+# could not connect to cms.nexvoraagency.com (UND_ERR_CONNECT_TIMEOUT).
+# Run it manually: Actions > Deploy preview to Cloudflare Pages > Run workflow.
+# This does not touch the Hostinger production deploy.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to build and deploy
+        required: true
+        default: feat/assistant
+
+concurrency:
+  group: pages-preview-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout ${{ inputs.ref }}
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test WordPress GraphQL
+        run: |
+          curl -sS --max-time 30 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            --data '{"query":"{ generalSettings { title } }"}' \
+            "${{ vars.WORDPRESS_GRAPHQL_URL }}"
+
+      - name: Build Next.js static export
+        run: npm run build
+        env:
+          WORDPRESS_GRAPHQL_URL: ${{ vars.WORDPRESS_GRAPHQL_URL }}
+          WORDPRESS_MEDIA_HOSTNAME: ${{ vars.WORDPRESS_MEDIA_HOSTNAME }}
+          NEXT_PUBLIC_WORDPRESS_URL: ${{ vars.NEXT_PUBLIC_WORDPRESS_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_VOICE_API_URL: ${{ vars.NEXT_PUBLIC_VOICE_API_URL }}
+
+      - name: Verify static export
+        run: test -f out/index.html
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=${{ vars.CF_PAGES_PROJECT || 'nexvora-agency-front-end' }} --branch=${{ inputs.ref }}
