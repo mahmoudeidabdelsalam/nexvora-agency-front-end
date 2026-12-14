@@ -28,7 +28,7 @@ const COLUMNS = [
   {
     title: "Services",
     links: [
-      { label: "Mobile Applications", url: "/service/mobile-applications/" },
+      { label: "Digital Marketing", url: "/service/digital-marketing-advertising/" },
       { label: "Web design & Development", url: "/service/web-development/" },
       { label: "Brand Identity & Graphic Design", url: "/service/brand-identity-graphic-design/" },
       { label: "Cybersecurity & Recovery Service", url: "/service/cybersecurity-recovery-service" }
@@ -101,7 +101,7 @@ export default function Footer({ bgimageurl, ctaLabel, ctaLink }: FooterProps) {
 
                   return (
                     <li key={item.label}>
-                      <Link prefetch={false} href={item.url} className="transition-colors hover:text-[#0997AA]">
+                      <Link href={item.url} className="transition-colors hover:text-[#0997AA]">
                         {item.label}
                       </Link>
                     </li>
